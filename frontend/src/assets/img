@@ -1,0 +1,31 @@
+<script setup>
+import lagerBild from '../assets/Lager.png'
+</script>
+
+<template>
+  <main class="home">
+    <h1>3pl matcher!</h1>
+    <img :src="lagerBild" alt="Lagerlokal med hyllor och truck" />
+  </main>
+</template>
+
+<style scoped>
+.home {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+h1 {
+  margin-bottom: 1.5rem;
+  font-size: 2.5rem;
+}
+
+img {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: cover;
+  border-radius: 12px;
+}
+</style>
