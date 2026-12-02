@@ -63,10 +63,9 @@
 
     <build>
         <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
+            <!-- spring-boot-maven-plugin removed on purpose: ExceptionHandler is a library, not an app.
+                 That plugin repackages the jar so classes end up under BOOT-INF/classes, and then
+                 Accounts cannot load org.example.ExceptionHandler.* from it. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

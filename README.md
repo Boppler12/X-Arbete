@@ -1,8 +1,17 @@
 # Build order
 
-`Accounts` depends on the local Maven artifact `exceptionhandler` / `ExceptionHandler`.
+`Accounts` and `Auth` depend on the local Maven artifacts `ExceptionHandler` and `CommonSecurity`.
 
-Before building `Accounts`, build and install the `ExceptionHandler` module locally:
+Before building `Accounts` (or `Auth`), build and install both modules locally:
+
+```bash
+cd ExceptionHandler && mvn clean install && cd ..
+cd CommonSecurity  && mvn clean install && cd ..
+cd Accounts        && mvn clean package
+```
+
+Both `Auth` and `Accounts` need the same `JWT_SECRET` environment variable
+(at least 32 characters). Auth signs tokens with it and Accounts verifies them.
 
 in this poject i will create a application that will
 help sellers and buyers of warhouse space connect
