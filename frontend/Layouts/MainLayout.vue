@@ -1,7 +1,5 @@
 <script setup>
-import router from './router/index.js';
-import HomeView from './views/HomeView.vue'
-import lagerBild from '../assets/Lager.png'
+import lagerBild from '../src/assets/Lager.png'
 </script>
 
 

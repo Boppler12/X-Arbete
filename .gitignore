@@ -6,6 +6,11 @@
 .env.*.local
 out/
 
+# Node / Vue
+node_modules/
+dist/
+.vite/
+
 # Maven
 target/
 !**/.mvn/wrapper/maven-wrapper.jar
