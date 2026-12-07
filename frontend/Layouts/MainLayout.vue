@@ -7,6 +7,7 @@
         <RouterLink to="/">Startsida</RouterLink>
         <RouterLink to="/login">Logga in</RouterLink>
         <RouterLink to="/dashboard">Dashboard</RouterLink>
+        <RouterLink to="/privacy">Integritetspolicy</RouterLink>
       </nav>
     </header>
 
