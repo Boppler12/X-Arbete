@@ -12,6 +12,4 @@ public interface AnnonsRepository extends JpaRepository<Annons, Long> {
     List<Annons> findByLagerhusId(Long lagerhusId);
 
     List<Annons> findByStatusAndLagerhusId(String status, Long lagerhusId);
-
-    List<Annons> findByStatusAndLagerhusIdAndKategori(String status, Long lagerhusId, String kategori);
 }
