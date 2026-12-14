@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestClient;
 
 @RestController
 @RequestMapping("/auth")
@@ -18,12 +17,10 @@ public class AuthController {
 
     private final JWS_Token jws_token;
     private final AuthService authService;
-    private final RestClient restClient;
 
     public AuthController(JWS_Token jws_token, AuthService authService) {
         this.jws_token = jws_token;
         this.authService = authService;
-        this.restClient = RestClient.builder().build();
     }
 
     @PostMapping("/login")
