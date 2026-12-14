@@ -8,6 +8,7 @@
         <RouterLink to="/login">Logga in</RouterLink>
         <RouterLink to="/dashboard">Dashboard</RouterLink>
         <RouterLink to="/privacy">Integritetspolicy</RouterLink>
+        <RouterLink to="/annons">Annonser</RouterLink>
       </nav>
     </header>
 
