@@ -53,6 +53,7 @@ public class AuthController {
 
         return restClient.post()
                 .uri("http://localhost:8082/message/send")
+                .header("Authorization", token) // skicka vidare användarens JWT
                 .body(message)
                 .retrieve()
                 .toEntity(Object.class);
@@ -69,6 +70,7 @@ public class AuthController {
 
         return restClient.get()
                 .uri("http://localhost:8082/message/history") // Vi behöver lägga till denna i Message Service också
+                .header("Authorization", "Bearer " + jwt) // skicka vidare användarens JWT
                 .retrieve()
                 .toEntity(Object.class);
     }

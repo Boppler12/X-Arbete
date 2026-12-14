@@ -7,6 +7,8 @@ import org.example.annons.dto.UpdateAnnonsRequest;
 import org.example.annons.service.AnnonsService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,9 +25,10 @@ public class AnnonsController {
 
     @PostMapping
     public ResponseEntity<AnnonsResponse> createAnnons(
-            @Valid @RequestBody CreateAnnonsRequest request
+            @Valid @RequestBody CreateAnnonsRequest request,
+            @AuthenticationPrincipal Jwt jwt
     ) {
-        AnnonsResponse createdAnnons = annonsService.createAnnons(request);
+        AnnonsResponse createdAnnons = annonsService.createAnnons(request, jwt.getSubject());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnons);
     }
 
@@ -44,15 +47,19 @@ public class AnnonsController {
     @PutMapping("/{id}")
     public ResponseEntity<AnnonsResponse> updateAnnons(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateAnnonsRequest request
+            @Valid @RequestBody UpdateAnnonsRequest request,
+            @AuthenticationPrincipal Jwt jwt
     ) {
-        AnnonsResponse updatedAnnons = annonsService.updateAnnons(id, request);
+        AnnonsResponse updatedAnnons = annonsService.updateAnnons(id, request, jwt.getSubject());
         return ResponseEntity.ok(updatedAnnons);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> archiveAnnons(@PathVariable Long id) {
-        annonsService.archiveAnnons(id);
+    public ResponseEntity<Void> archiveAnnons(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        annonsService.archiveAnnons(id, jwt.getSubject());
         return ResponseEntity.noContent().build();
     }
 }
