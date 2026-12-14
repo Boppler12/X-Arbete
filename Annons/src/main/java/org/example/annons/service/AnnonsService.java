@@ -12,7 +12,7 @@ public interface AnnonsService {
 
     List<AnnonsResponse> getAllPublishedAnnonser();
 
-    AnnonsResponse getAnnonsById(Long id);
+    AnnonsResponse getAnnonsById(Long id, String username);
 
     AnnonsResponse updateAnnons(Long id, UpdateAnnonsRequest request, String username);
 

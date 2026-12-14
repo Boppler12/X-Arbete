@@ -21,6 +21,13 @@ public class AnnonsServiceImpl implements AnnonsService {
 
     @Override
     public AnnonsResponse createAnnons(CreateAnnonsRequest request, String username) {
+        if (username == null || username.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Token saknar användare (subject)"
+            );
+        }
+
         synchronized (annonserLock) {
             AnnonsResponse annons = new AnnonsResponse(
                     idGenerator.getAndIncrement(),
@@ -51,9 +58,22 @@ public class AnnonsServiceImpl implements AnnonsService {
     }
 
     @Override
-    public AnnonsResponse getAnnonsById(Long id) {
+    public AnnonsResponse getAnnonsById(Long id, String username) {
         synchronized (annonserLock) {
-            return findAnnonsById(id);
+            AnnonsResponse annons = findAnnonsById(id);
+
+            // Publicerade annonser är publika. Övriga (t.ex. ARCHIVED) syns bara för ägaren;
+            // andra får 404 så att det inte avslöjas att annonsen finns.
+            boolean isPublished = "PUBLISHED".equals(annons.getStatus());
+            boolean isOwner = username != null && username.equals(annons.getCreatedBy());
+            if (!isPublished && !isOwner) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Annons hittades inte med id: " + id
+                );
+            }
+
+            return annons;
         }
     }
 

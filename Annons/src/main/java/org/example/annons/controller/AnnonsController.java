@@ -39,8 +39,12 @@ public class AnnonsController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AnnonsResponse> getAnnonsById(@PathVariable Long id) {
-        AnnonsResponse annons = annonsService.getAnnonsById(id);
+    public ResponseEntity<AnnonsResponse> getAnnonsById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt // null om anroparen inte skickar token (publik GET)
+    ) {
+        String username = jwt != null ? jwt.getSubject() : null;
+        AnnonsResponse annons = annonsService.getAnnonsById(id, username);
         return ResponseEntity.ok(annons);
     }
 
