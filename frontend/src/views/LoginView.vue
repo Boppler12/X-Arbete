@@ -1,24 +1,17 @@
 <script setup>
 import lagerBild from '../assets/Lager.png'
+import Login from '../components/login.vue'
 </script>
 
 <template>
   <main
-    class="page"
-    :style="{ backgroundImage: `linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 40%)), url(${lagerBild})` }"
+      class="page"
+      :style="{ backgroundImage: `linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 40%)), url(${lagerBild})` }"
   >
     <section class="card">
       <h1>Logga in</h1>
 
-      <form @submit.prevent>
-        <label for="email">E-post</label>
-        <input id="email" type="email" autocomplete="email" />
-
-        <label for="password">Lösenord</label>
-        <input id="password" type="password" autocomplete="current-password" />
-
-        <button type="submit">Logga in</button>
-      </form>
+      <Login />
 
       <p>Har du inget konto? <a href="#">Skapa konto</a></p>
     </section>

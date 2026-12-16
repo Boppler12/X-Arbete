@@ -26,20 +26,19 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
 
-        boolean authenticated = authService.authenticate(
+        String authenticatedEmail = authService.authenticate(
                 loginRequest.username(),
                 loginRequest.password()
         );
 
-        if (!authenticated) {
+        if (authenticatedEmail == null) {
             return ResponseEntity.status(401).build();
         }
 
-        String token = jws_token.generateToken(loginRequest.username());
+        String token = jws_token.generateToken(authenticatedEmail);
 
         return ResponseEntity.ok(new AuthResponse(token, 3600));
     }
 
     private record UserCreationRequest(String userId, String name, String email) {}
 }
-

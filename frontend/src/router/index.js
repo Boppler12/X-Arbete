@@ -13,10 +13,27 @@ const router = createRouter({
     children: [
       { path: '', component: HomeView },
       { path: 'login', component: LoginView },
-      { path: 'dashboard', component: DashboardView },
+      {
+        path: 'dashboard',
+        component: DashboardView,
+        meta: {
+          requiresAuth: true
+        }
+      },
       { path: 'privacy', component: PrivacyView },
     ],
   }],
+})
+
+router.beforeEach((to, from, next) => {
+  const user = localStorage.getItem("user")
+
+  if (to.meta.requiresAuth && !user) {
+    next("/login")
+    return
+  }
+
+  next()
 })
 
 export default router

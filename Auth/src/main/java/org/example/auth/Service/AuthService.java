@@ -28,22 +28,27 @@ public class AuthService {
 
     // Hämtar kontot från Accounts (med intern service-token) och jämför lösenordet mot BCrypt-hashen.
     // username = kontots e-post.
-    public boolean authenticate(String username, String password) {
+    public String authenticate(String username, String password) {
         try {
             AccountDto account = restClient.get()
                     .uri(uri -> uri.path("/internal/accounts/by-email")
-                            .queryParam("email", username)
-                            .build())
+                            .queryParam("email", "{username}")
+                            .build(username))
                     .header("Authorization", "Bearer " + jwsToken.generateServiceToken())
                     .retrieve()
                     .body(AccountDto.class);
 
-            return account != null
-                    && account.passwordHash() != null
-                    && passwordEncoder.matches(password, account.passwordHash());
+            if (account == null
+                    || account.email() == null
+                    || account.passwordHash() == null
+                    || !passwordEncoder.matches(password, account.passwordHash())) {
+                return null;
+            }
+
+            return account.email();
         } catch (RestClientException e) {
             // 404 (kontot finns inte), 401/403 (service-token nekad) eller Accounts nere: neka inloggning
-            return false;
+            return null;
         }
     }
 }
