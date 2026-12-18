@@ -6,8 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -22,9 +24,11 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             UnAuthorizedError unAuthorizedError,
-            ForbiddenHandler forbiddenHandler
+            ForbiddenHandler forbiddenHandler,
+            JwtAuthenticationConverter jwtAuthenticationConverter
     ) throws Exception {
         http.csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(unAuthorizedError)
                         .accessDeniedHandler(forbiddenHandler)
@@ -34,6 +38,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/buyers/create").permitAll()
                         .requestMatchers(HttpMethod.GET, "/internal/accounts/by-email").hasRole("INTERNAL_SERVICE")
                         .anyRequest().authenticated()
+                )
+                // Läser "Authorization: Bearer <token>" och validerar JWT (se JwtConfig i CommonSecurity)
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                        .authenticationEntryPoint(unAuthorizedError)
                 );
 
         return http.build();

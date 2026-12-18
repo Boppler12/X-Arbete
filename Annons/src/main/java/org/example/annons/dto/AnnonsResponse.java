@@ -16,6 +16,7 @@ public class AnnonsResponse {
     private LocalDate availableTo;
     private String status;
     private LocalDateTime createdAt;
+    private String createdBy;
 
     public AnnonsResponse(
             Long id,
@@ -27,7 +28,8 @@ public class AnnonsResponse {
             LocalDate availableFrom,
             LocalDate availableTo,
             String status,
-            LocalDateTime createdAt
+            LocalDateTime createdAt,
+            String createdBy
     ) {
         this.id = id;
         this.lagerhusId = lagerhusId;
@@ -39,6 +41,7 @@ public class AnnonsResponse {
         this.availableTo = availableTo;
         this.status = status;
         this.createdAt = createdAt;
+        this.createdBy = createdBy;
     }
 
     public Long getId() {
@@ -79,5 +82,9 @@ public class AnnonsResponse {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
     }
 }

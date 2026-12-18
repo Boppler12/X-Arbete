@@ -40,6 +40,10 @@ public class Annons {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    // Användarnamn (JWT subject) för den som skapade annonsen
+    @Column(name = "created_by", nullable = false)
+    private String createdBy;
+
     protected Annons() {
     }
 
@@ -51,7 +55,8 @@ public class Annons {
             BigDecimal pricePerMonth,
             LocalDate availableFrom,
             LocalDate availableTo,
-            String status
+            String status,
+            String createdBy
     ) {
         this.lagerhusId = lagerhusId;
         this.title = title;
@@ -62,6 +67,7 @@ public class Annons {
         this.availableTo = availableTo;
         this.status = status;
         this.createdAt = LocalDateTime.now();
+        this.createdBy = createdBy;
     }
 
     public Long getId() {
@@ -134,5 +140,9 @@ public class Annons {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
     }
 }

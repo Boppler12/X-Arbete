@@ -20,7 +20,14 @@ public class AnnonsServiceImpl implements AnnonsService {
     private final Object annonserLock = new Object();
 
     @Override
-    public AnnonsResponse createAnnons(CreateAnnonsRequest request) {
+    public AnnonsResponse createAnnons(CreateAnnonsRequest request, String username) {
+        if (username == null || username.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Token saknar användare (subject)"
+            );
+        }
+
         synchronized (annonserLock) {
             AnnonsResponse annons = new AnnonsResponse(
                     idGenerator.getAndIncrement(),
@@ -32,7 +39,8 @@ public class AnnonsServiceImpl implements AnnonsService {
                     request.getAvailableFrom(),
                     request.getAvailableTo(),
                     "PUBLISHED",
-                    LocalDateTime.now()
+                    LocalDateTime.now(),
+                    username
             );
 
             annonser.add(annons);
@@ -50,16 +58,30 @@ public class AnnonsServiceImpl implements AnnonsService {
     }
 
     @Override
-    public AnnonsResponse getAnnonsById(Long id) {
+    public AnnonsResponse getAnnonsById(Long id, String username) {
         synchronized (annonserLock) {
-            return findAnnonsById(id);
+            AnnonsResponse annons = findAnnonsById(id);
+
+            // Publicerade annonser är publika. Övriga (t.ex. ARCHIVED) syns bara för ägaren;
+            // andra får 404 så att det inte avslöjas att annonsen finns.
+            boolean isPublished = "PUBLISHED".equals(annons.getStatus());
+            boolean isOwner = username != null && username.equals(annons.getCreatedBy());
+            if (!isPublished && !isOwner) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Annons hittades inte med id: " + id
+                );
+            }
+
+            return annons;
         }
     }
 
     @Override
-    public AnnonsResponse updateAnnons(Long id, UpdateAnnonsRequest request) {
+    public AnnonsResponse updateAnnons(Long id, UpdateAnnonsRequest request, String username) {
         synchronized (annonserLock) {
             AnnonsResponse existingAnnons = findAnnonsById(id);
+            requireOwner(existingAnnons, username);
 
             AnnonsResponse updatedAnnons = new AnnonsResponse(
                     existingAnnons.getId(),
@@ -71,7 +93,8 @@ public class AnnonsServiceImpl implements AnnonsService {
                     request.getAvailableFrom(),
                     request.getAvailableTo(),
                     existingAnnons.getStatus(),
-                    existingAnnons.getCreatedAt()
+                    existingAnnons.getCreatedAt(),
+                    existingAnnons.getCreatedBy()
             );
 
             annonser.remove(existingAnnons);
@@ -82,9 +105,10 @@ public class AnnonsServiceImpl implements AnnonsService {
     }
 
     @Override
-    public void archiveAnnons(Long id) {
+    public void archiveAnnons(Long id, String username) {
         synchronized (annonserLock) {
             AnnonsResponse existingAnnons = findAnnonsById(id);
+            requireOwner(existingAnnons, username);
 
             AnnonsResponse archivedAnnons = new AnnonsResponse(
                     existingAnnons.getId(),
@@ -96,11 +120,22 @@ public class AnnonsServiceImpl implements AnnonsService {
                     existingAnnons.getAvailableFrom(),
                     existingAnnons.getAvailableTo(),
                     "ARCHIVED",
-                    existingAnnons.getCreatedAt()
+                    existingAnnons.getCreatedAt(),
+                    existingAnnons.getCreatedBy()
             );
 
             annonser.remove(existingAnnons);
             annonser.add(archivedAnnons);
+        }
+    }
+
+    // Bara den som skapade annonsen får ändra eller arkivera den
+    private void requireOwner(AnnonsResponse annons, String username) {
+        if (username == null || !username.equals(annons.getCreatedBy())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Du får bara ändra dina egna annonser"
+            );
         }
     }
 
